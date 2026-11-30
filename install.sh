@@ -19,6 +19,11 @@ sudo rm -rf /Library/Extensions/VegaPPT.kext
 sudo cp -R "$KEXT" /Library/Extensions/
 sudo chown -R root:wheel /Library/Extensions/VegaPPT.kext
 
+echo "Baue und installiere die Menüleisten-App nach /Applications …"
+if [ ! -d app/VegaPPT.app ]; then ./app/build.sh; fi
+rm -rf /Applications/VegaPPT.app 2>/dev/null || sudo rm -rf /Applications/VegaPPT.app
+cp -R app/VegaPPT.app /Applications/ 2>/dev/null || sudo cp -R app/VegaPPT.app /Applications/
+
 echo "Installiere vegappt nach /usr/local/bin …"
 sudo mkdir -p /usr/local/bin
 sudo install -m 755 cli/vegappt /usr/local/bin/vegappt
@@ -32,3 +37,4 @@ if ! sudo kmutil load -p /Library/Extensions/VegaPPT.kext; then
 fi
 echo
 echo "Fertig. Nach einem Neustart ist VegaPPT aktiv – prüfen mit:  vegappt"
+echo "Menüleiste: /Applications/VegaPPT.app öffnen (⚡-Symbol), dort „Beim Anmelden starten“ anhaken."

@@ -1,6 +1,8 @@
 # VegaPPT – Power-Limit für die AMD Radeon RX Vega 56/64 unter macOS
 
-Unter Linux setzt man das Power-Limit der Vega mit [LACT](https://github.com/ilya-zlobintsev/LACT) oder `amdgpu`, unter Windows mit dem Radeon-Treiber – unter macOS gab es dafür bisher nichts. **VegaPPT** schließt die Lücke: eine kleine Kernel-Erweiterung (Kext), die der Karte das Limit direkt übergibt, und der Befehl `vegappt` mit Profilen.
+Unter Linux setzt man das Power-Limit der Vega mit [LACT](https://github.com/ilya-zlobintsev/LACT) oder `amdgpu`, unter Windows mit dem Radeon-Treiber – unter macOS gab es dafür bisher nichts. **VegaPPT** schließt die Lücke: eine kleine Kernel-Erweiterung (Kext), die der Karte das Limit direkt übergibt, dazu eine **Menüleisten-App** und der Befehl `vegappt` mit Profilen.
+
+**Menüleiste:** Das ⚡-Symbol zeigt die echte Leistung der Karte (z. B. „⚡ 134 W“). Im Menü stehen Temperatur, GPU-Takt, Lüfter und Last, die Profile LLM / Spiele / Leise mit Häkchen beim aktiven, „Eigener Wert …“ und „Beim Anmelden starten“. Kein Dock-Symbol, kein Passwort.
 
 ```text
 $ vegappt
@@ -52,7 +54,7 @@ Im Terminal (fragt nach dem Administrator-Passwort):
 ```bash
 git clone https://github.com/bagueDev/VegaPPT.git
 cd VegaPPT
-./install.sh          # baut die Kext (oder nimmt eine entpackte VegaPPT.kext aus dem Release daneben)
+./install.sh          # baut Kext und App (oder nimmt eine entpackte VegaPPT.kext aus dem Release daneben)
 ```
 
 macOS meldet danach eine blockierte Systemerweiterung → **Systemeinstellungen → Datenschutz & Sicherheit → Erlauben**, dann `sudo kmutil load -p /Library/Extensions/VegaPPT.kext` noch einmal ausführen und **neu starten**.
@@ -87,6 +89,8 @@ Das Power-Limit verwaltet die **SMU**, ein kleiner Prozessor auf der Grafikkarte
 | `kext/Info.plist` | Bundle-Infos, Start beim Booten, `PowerLimitWatts` |
 | `kext/build.sh` | baut `kext/VegaPPT.kext` (x86_64) mit Xcode, ad-hoc signiert |
 | `cli/vegappt` | Befehl mit Profilen und Statusanzeige (Bash, keine Abhängigkeiten) |
+| `app/VegaPPTMenu.swift` | Menüleisten-App (Swift/AppKit, macOS 13+), liest/setzt direkt per `sysctl` und IORegistry |
+| `app/build.sh` | baut `app/VegaPPT.app` mit `swiftc` |
 | `install.sh` / `uninstall.sh` | Installation und Entfernen |
 
 ## Lizenz

@@ -3,3 +3,4 @@ kext/VegaPPT.kext/
 VegaPPT.kext/
 *.zip
 .DS_Store
+app/VegaPPT.app/
