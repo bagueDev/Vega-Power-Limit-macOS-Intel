@@ -52,8 +52,8 @@ Getestet: Mac mini 2018 (i7-8700B), macOS 15.8.3, Razer Core X, ASUS ROG Strix V
 Im Terminal (fragt nach dem Administrator-Passwort):
 
 ```bash
-git clone https://github.com/bagueDev/Vega-Power-Limit-macOS.git
-cd Vega-Power-Limit-macOS
+git clone https://github.com/bagueDev/Vega-Power-Limit-macOS-intel.git
+cd Vega-Power-Limit-macOS-intel
 ./install.sh          # baut Kext und App (oder nimmt eine entpackte VegaPPT.kext aus dem Release daneben)
 ```
 
