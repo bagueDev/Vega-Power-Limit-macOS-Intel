@@ -1,0 +1,5 @@
+kext/build/
+kext/VegaPPT.kext/
+VegaPPT.kext/
+*.zip
+.DS_Store

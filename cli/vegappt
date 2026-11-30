@@ -1,0 +1,110 @@
+#!/bin/bash
+# vegappt – Power-Limit der AMD Radeon RX Vega 56/64 unter macOS (braucht die VegaPPT-Kext).
+#
+#   vegappt                 Status anzeigen
+#   vegappt status          dito
+#   vegappt watch           Status jede Sekunde (Strg+C beendet)
+#   vegappt llm             135 W – stabil unter LLM-/Compute-Last
+#   vegappt spiele          200 W – Spiele (höchster erlaubter Wert)
+#   vegappt leise           110 W – leise / sparsam
+#   vegappt 150             beliebiger Wert von 80 bis 200 W
+#
+# Das gesetzte Limit gilt sofort und bei jedem weiteren Einstecken der eGPU bis zum Neustart;
+# danach setzt die Kext automatisch den Wert aus ihrer Info.plist (Standard 135 W).
+
+set -u
+
+PROFILES="llm:135 spiele:200 leise:110"
+MIN=80
+MAX=200
+
+die() { echo "vegappt: $*" >&2; exit 1; }
+
+profile_watts() {
+    for p in $PROFILES; do
+        [ "${p%%:*}" = "$1" ] && { echo "${p#*:}"; return 0; }
+    done
+    return 1
+}
+
+profile_name() {
+    for p in $PROFILES; do
+        [ "${p#*:}" = "$1" ] && { echo "${p%%:*}"; return 0; }
+    done
+    echo "eigener Wert"
+}
+
+kext_loaded() {
+    sysctl -n debug.vegappt.limit >/dev/null 2>&1
+}
+
+gpu_stat() {
+    # Wert aus den PerformanceStatistics des AMD-Treibers, "-" wenn nicht vorhanden
+    ioreg -r -c AMDRadeonX5000_AMDVega10GraphicsAccelerator -d 1 -l 2>/dev/null \
+        | grep -m1 PerformanceStatistics \
+        | grep -o "\"$1\"=[0-9]*" | head -1 | cut -d= -f2
+}
+
+status() {
+    kext_loaded || die "VegaPPT-Kext ist nicht geladen (siehe README: Installation)."
+    local limit target err power temp clock fan load
+    limit=$(sysctl -n debug.vegappt.limit)
+    target=$(sysctl -n debug.vegappt.target)
+    err=$(sysctl -n debug.vegappt.lasterr)
+    power=$(sysctl -n debug.vegappt.power 2>/dev/null)
+    temp=$(gpu_stat 'Temperature(C)')
+    clock=$(gpu_stat 'Core Clock(MHz)')
+    fan=$(gpu_stat 'Fan Speed(%)')
+    load=$(gpu_stat 'GPU Activity(%)')
+
+    if [ -z "$power" ] && [ -z "$temp" ]; then
+        echo "Vega:        nicht angeschlossen"
+    else
+        echo "Vega:        ${power:--} W  ·  ${temp:--} °C  ·  ${clock:--} MHz  ·  Lüfter ${fan:--} %  ·  Last ${load:--} %"
+    fi
+    if [ "$limit" -gt 0 ]; then
+        echo "Power-Limit: $limit W ($(profile_name "$limit"))"
+    else
+        echo "Power-Limit: nicht gesetzt – die Karte läuft mit dem VBIOS-Limit"
+    fi
+    if [ "$target" -gt 0 ]; then
+        echo "Automatisch: $target W bei jedem Einstecken"
+    else
+        echo "Automatisch: aus"
+    fi
+    [ "$err" -ne 0 ] && echo "Letzter Fehler: errno $err"
+    return 0
+}
+
+set_limit() {
+    local w=$1
+    case "$w" in ''|*[!0-9]*) die "ungültiger Wert: $w" ;; esac
+    [ "$w" -ge $MIN ] && [ "$w" -le $MAX ] || die "erlaubt sind ${MIN}–${MAX} W"
+    kext_loaded || die "VegaPPT-Kext ist nicht geladen (siehe README: Installation)."
+    if ! sysctl -w "debug.vegappt.limit=$w" >/dev/null 2>&1; then
+        local err
+        err=$(sysctl -n debug.vegappt.lasterr 2>/dev/null)
+        case "$err" in
+            19) die "keine Vega gefunden – ist die eGPU angeschlossen?" ;;
+            16) die "SMU-Postfach belegt – bitte gleich noch einmal versuchen" ;;
+            0|'') die "keine Berechtigung – ältere VegaPPT-Version? Dann: sudo sysctl debug.vegappt.limit=$w" ;;
+            *) die "Setzen fehlgeschlagen (errno $err)" ;;
+        esac
+    fi
+    echo "Power-Limit: $w W ($(profile_name "$w"))"
+}
+
+case "${1:-status}" in
+    status|s)
+        status ;;
+    watch|w)
+        while true; do clear; date '+%H:%M:%S'; status; sleep 1; done ;;
+    -h|--help|help)
+        sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)
+        if w=$(profile_watts "$1"); then
+            set_limit "$w"
+        else
+            set_limit "$1"
+        fi ;;
+esac
