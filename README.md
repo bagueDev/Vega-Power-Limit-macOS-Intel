@@ -25,13 +25,15 @@ Power-Limit: 200 W (spiele)
 
 Mit vollem Power-Limit fällt die Vega als eGPU unter Compute-Last (z. B. LLM-Inferenz mit llama.cpp) nach Sekunden bis Minuten **vom PCIe-Bus** – macOS hängt danach. Ursache sind Lastspitzen, nicht Hitze: Die Karte fiel bei nur 54 °C aus. Mit 135 W lief dieselbe Karte 11,4 Minuten Dauerlast ohne Ausfall, bei rund 7 % weniger Tempo. Spiele laufen auch mit mehr Leistung stabil – deshalb die Profile.
 
+Das betrifft nicht nur llama.cpp (Vulkan/MoltenVK): Auch **Bildgenerierung mit [Draw Things](https://drawthings.ai)** (Stable Diffusion, Metal) läuft mit 135 W stabil. Das Limit hilft bei allem, was die Vega dauerhaft voll auslastet.
+
 Messprotokoll mit Diagrammen und Rohdaten: [BENCHMARKS.md im Vega-Launcher](https://github.com/bagueDev/Vega56-64-MacOs-LLAMA.CPP-Launcher/blob/main/BENCHMARKS.md)
 
 ## Profile
 
 | Befehl | Limit | Wofür |
 |---|---|---|
-| `vegappt llm` | 135 W | LLM-Inferenz, Rendering, alles mit Dauer-Rechenlast – **Standard beim Einstecken** |
+| `vegappt llm` | 135 W | LLM-Inferenz, Bildgenerierung (Draw Things), Rendering – alles mit Dauer-Rechenlast – **Standard beim Einstecken** |
 | `vegappt spiele` | 200 W | Spiele (höchster erlaubter Wert) |
 | `vegappt leise` | 110 W | leise und sparsam |
 | `vegappt 150` | 80–200 W | eigener Wert |
