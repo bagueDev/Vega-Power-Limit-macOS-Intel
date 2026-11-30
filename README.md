@@ -1,8 +1,15 @@
+<div align="center">
+  <img src="assets/icon-256.png" width="160" alt="VegaPPT-Symbol: leuchtender Blitz, darunter VegaPPT by bagueDev">
+
 # VegaPPT – Power-Limit für die AMD Radeon RX Vega 56/64 unter macOS
+
+</div>
 
 Unter Linux setzt man das Power-Limit der Vega mit [LACT](https://github.com/ilya-zlobintsev/LACT) oder `amdgpu`, unter Windows mit dem Radeon-Treiber – unter macOS gab es dafür bisher nichts. **VegaPPT** schließt die Lücke: eine kleine Kernel-Erweiterung (Kext), die der Karte das Limit direkt übergibt, dazu eine **Menüleisten-App** und der Befehl `vegappt` mit Profilen.
 
-**Menüleiste:** Das ⚡-Symbol zeigt die echte Leistung der Karte (z. B. „⚡ 134 W“). Im Menü stehen Temperatur, GPU-Takt, Lüfter und Last, die Profile LLM / Spiele / Leise mit Häkchen beim aktiven, „Eigener Wert …“ und „Beim Anmelden starten“. Kein Dock-Symbol, kein Passwort.
+**Menüleiste:** Das ⚡-Symbol zeigt die echte Leistung der Karte (z. B. „⚡ 135 W“). Im Menü stehen Temperatur, GPU-Takt, Lüfter und Last, die Profile LLM / Spiele / Leise mit Häkchen beim aktiven, „Eigener Wert …“ und „Beim Anmelden starten“. Kein Dock-Symbol, kein Passwort.
+
+<img src="assets/menubar.png" width="320" alt="Menü der VegaPPT-App unter LLM-Last: Leistung 135 W, Temperatur 54 °C, GPU-Takt 1252 MHz, Lüfter 42 %, GPU-Last 97 %, Power-Limit 135 W; Profile LLM (aktiv), Spiele, Leise, Eigener Wert">
 
 ```text
 $ vegappt
@@ -91,6 +98,7 @@ Das Power-Limit verwaltet die **SMU**, ein kleiner Prozessor auf der Grafikkarte
 | `cli/vegappt` | Befehl mit Profilen und Statusanzeige (Bash, keine Abhängigkeiten) |
 | `app/VegaPPTMenu.swift` | Menüleisten-App (Swift/AppKit, macOS 13+), liest/setzt direkt per `sysctl` und IORegistry |
 | `app/build.sh` | baut `app/VegaPPT.app` mit `swiftc` |
+| `app/icon/make_icon.py` | erzeugt das App-Symbol (`AppIcon.png`, `AppIcon.icns`) mit Pillow |
 | `install.sh` / `uninstall.sh` | Installation und Entfernen |
 
 ## Lizenz

@@ -86,6 +86,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(entry)
     }
 
+    /// Infozeile "Bezeichnung<Tab>Wert": Werte stehen in einer Spalte, Ziffern mit fester Breite.
+    func row(_ label: String, _ value: String) {
+        let style = NSMutableParagraphStyle()
+        style.tabStops = [NSTextTab(textAlignment: .left, location: 118)]
+        let size = NSFont.menuFont(ofSize: 0).pointSize
+        let title = NSMutableAttributedString(string: label + "\t", attributes: [
+            .font: NSFont.menuFont(ofSize: 0), .foregroundColor: NSColor.secondaryLabelColor,
+            .paragraphStyle: style])
+        title.append(NSAttributedString(string: value, attributes: [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular),
+            .foregroundColor: NSColor.labelColor, .paragraphStyle: style]))
+        let entry = NSMenuItem(title: label + " " + value, action: nil, keyEquivalent: "")
+        entry.attributedTitle = title
+        entry.isEnabled = false
+        menu.addItem(entry)
+    }
+
     func rebuildMenu() {
         menu.removeAllItems()
         guard let limit = sysctlInt("debug.vegappt.limit") else {
@@ -98,15 +115,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let target = sysctlInt("debug.vegappt.target") ?? 0
         let stats = gpuStats()
         if let power = sysctlInt("debug.vegappt.power") {
-            info("Leistung:     \(power) W")
-            if let t = stats["Temperature(C)"] { info("Temperatur:   \(t) °C") }
-            if let c = stats["Core Clock(MHz)"] { info("GPU-Takt:     \(c) MHz") }
-            if let f = stats["Fan Speed(%)"] { info("Lüfter:       \(f) %") }
-            if let a = stats["GPU Activity(%)"] { info("GPU-Last:     \(a) %") }
+            row("Leistung", "\(power) W")
+            if let t = stats["Temperature(C)"] { row("Temperatur", "\(t) °C") }
+            if let c = stats["Core Clock(MHz)"] { row("GPU-Takt", "\(c) MHz") }
+            if let f = stats["Fan Speed(%)"] { row("Lüfter", "\(f) %") }
+            if let a = stats["GPU Activity(%)"] { row("GPU-Last", "\(a) %") }
         } else {
             info("Vega nicht angeschlossen")
         }
-        info(limit > 0 ? "Power-Limit:  \(limit) W" : "Power-Limit:  nicht gesetzt (VBIOS)")
+        row("Power-Limit", limit > 0 ? "\(limit) W" : "nicht gesetzt (VBIOS)")
         menu.addItem(.separator())
 
         for p in profiles {
@@ -125,7 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             custom.title = "Eigener Wert (\(limit) W) …"
         }
         menu.addItem(custom)
-        if target > 0 { info("Beim Einstecken: \(target) W") }
+        if target > 0 { row("Beim Einstecken", "\(target) W") }
         menu.addItem(.separator())
 
         let login = NSMenuItem(title: "Beim Anmelden starten", action: #selector(toggleLogin), keyEquivalent: "")
